@@ -90,7 +90,10 @@ export const ProfilePage = (data: ProfilePageProps) => {
         {
           title: value.title,
           description: value.description,
-          skills: value.skills.split(','),
+          skills: value.skills
+            .split(',')
+            .map((skill) => skill.trim())
+            .filter(Boolean),
           socialSites: {
             github: value.github || '',
             linkedin: value.linkedin || '',
@@ -112,10 +115,22 @@ export const ProfilePage = (data: ProfilePageProps) => {
       form.reset();
       toggleSheet();
       data.onProfileEditSuccess();
-    } catch (e) {
+    } catch (e: unknown) {
+      const err = e as {
+        response?: {
+          data?: {
+            message?: string;
+            error?: { issues?: Array<{ message?: string }> };
+          };
+        };
+      };
+      const errorMessage =
+        err?.response?.data?.error?.issues?.[0]?.message ||
+        err?.response?.data?.message ||
+        'Failed to update profile. Please try again.';
       toast({
         title: 'Failure',
-        description: e?.response?.data?.error?.issues[0]?.message,
+        description: errorMessage,
         variant: 'destructive',
       });
     } finally {
@@ -269,7 +284,7 @@ export const ProfilePage = (data: ProfilePageProps) => {
               {data.profile?.results?.skills?.length > 0 ? (
                 data.profile?.results.skills.map((skill, idx) => (
                   <Badge
-                    className="rounded-none border border-[#0f0f0f] bg-[#eaf0ff] text-xs font-bold uppercase text-[#0044ff]"
+                    className="rounded-none border border-[#0f0f0f] bg-[#eaf0ff] text-xs font-bold uppercase text-[#0044ff] transition-colors hover:border-[#0044ff] hover:bg-[#0044ff] hover:text-white"
                     variant={'secondary'}
                     key={idx}
                   >
@@ -505,7 +520,7 @@ export const ProfilePage = (data: ProfilePageProps) => {
                         .map((tag, idx) => (
                           <Badge
                             variant="secondary"
-                            className="rounded-none border border-[#0f0f0f] bg-[#eaf0ff] text-[#0044ff]"
+                            className="rounded-none border border-[#0f0f0f] bg-[#eaf0ff] text-[#0044ff] transition-colors hover:border-[#0044ff] hover:bg-[#0044ff] hover:text-white"
                             key={idx}
                           >
                             {tag}

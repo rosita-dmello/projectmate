@@ -1,3 +1,4 @@
+/* eslint-disable no-console */
 // generateSitemap.ts
 import * as fs from 'fs';
 import { SitemapStream, streamToPromise } from 'sitemap';

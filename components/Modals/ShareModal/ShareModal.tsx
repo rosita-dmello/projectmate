@@ -51,12 +51,12 @@ export const ShareModal: FC = () => {
 
   return (
     <Dialog open={isOpen} onOpenChange={closeModal}>
-      <DialogContent className="max-w-[460px] rounded-none border-2 border-[#0f0f0f] bg-[#f8f9fa] p-6 shadow-[7px_7px_0_0_#0044ff] sm:!rounded-none">
+      <DialogContent className="max-w-[460px] rounded-none border-2 border-[#0f0f0f] bg-[#f8f9fa] p-6 text-[#0f0f0f] shadow-[7px_7px_0_0_#0044ff] sm:!rounded-none">
         <DialogHeader>
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#0044ff]">
             Spread the word
           </p>
-          <DialogTitle className="font-display text-2xl font-black uppercase">
+          <DialogTitle className="font-display text-2xl font-black uppercase text-[#0f0f0f]">
             Share project
           </DialogTitle>
           <DialogDescription className="text-gray-600">
@@ -82,10 +82,10 @@ export const ShareModal: FC = () => {
         </div>
         <DialogFooter>
           <div className="flex w-full flex-row justify-center gap-3 md:justify-start">
-            <div className="flex-1 border-2 border-[#0f0f0f] bg-white px-4 py-2">
+            <div className="flex-1 border-2 border-[#0f0f0f] bg-white px-4 py-2 text-[#0f0f0f]">
               <Typography
                 as="span"
-                className="block w-40 truncate md:w-64"
+                className="block w-40 truncate text-[#0f0f0f] md:w-64"
                 fontSize="sm"
               >
                 {url}

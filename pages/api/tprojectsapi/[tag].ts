@@ -10,12 +10,12 @@ export default async function handler(
     case 'GET':
       const { tag } = req.query;
       try {
-        const data = await getPostById(tag as string | string[] | undefined);
+        const data = await getProjectsByTag(tag);
         if (!data) {
           return successResponse({
             res,
-            message: "Project doesn't exist",
-            results: data,
+            message: 'Tag parameter missing',
+            results: [],
             statusCode: 200,
             success: false,
           });
@@ -29,14 +29,6 @@ export default async function handler(
           success: true,
         });
       } catch (error) {
-        if (error.code === 'P2023') {
-          return errorResponse({
-            res,
-            message: 'Invalid project id',
-            statusCode: 400,
-            success: false,
-          });
-        }
         return errorResponse({
           res,
           message: 'Internal Error',
@@ -54,32 +46,27 @@ export default async function handler(
   }
 }
 
-async function getPostById(tag: string | string[] | undefined) {
-  try {
-    if (!tag) {
-      return false;
-    }
-    const includeOption = {
-      author: {
-        select: {
-          name: true,
-          image: true,
-          username: true,
-        },
-      },
-    };
-    const data = await prisma.project.findMany({
-      where: {
-        tags: {
-          // Use Prisma's 'in' filter to find projects with tags matching any in the 'tags' array
-          hasEvery: tag,
-        },
-      },
-      include: includeOption,
-      orderBy: { createdAt: 'desc' },
-    });
-    return data;
-  } catch (error) {
-    throw error;
+async function getProjectsByTag(tag: string | string[] | undefined) {
+  if (!tag) {
+    return false;
   }
+  const tagsList = Array.isArray(tag) ? tag : [tag];
+  const includeOption = {
+    author: {
+      select: {
+        name: true,
+        image: true,
+        username: true,
+      },
+    },
+  };
+  return await prisma.project.findMany({
+    where: {
+      tags: {
+        hasSome: tagsList,
+      },
+    },
+    include: includeOption,
+    orderBy: { createdAt: 'desc' },
+  });
 }

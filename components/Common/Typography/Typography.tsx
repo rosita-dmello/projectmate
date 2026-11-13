@@ -4,6 +4,7 @@ import {
   FontWeights,
   FontSizes,
 } from './Typography.interface';
+import { cn } from '@/lib/utils';
 
 export const Typography = <C extends TextElementType = 'span'>({
   as,
@@ -18,7 +19,7 @@ export const Typography = <C extends TextElementType = 'span'>({
   const style = align ? { style: { textAlign: align } } : {};
   return (
     <Component
-      className={`${className} ${FontWeights[fontWeight]} ${FontSizes[fontSize]}`}
+      className={cn(FontWeights[fontWeight], FontSizes[fontSize], className)}
       {...restProps}
       {...style}
     >

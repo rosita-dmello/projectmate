@@ -6,7 +6,6 @@ import { useSession } from 'next-auth/react';
 import { useAuthModal } from '@/hooks/useAuthModal';
 import { NavRoutes } from '../Sidebar/data';
 import { useAddProjectModal } from '@/hooks/useAddProjectModal';
-import { AddProjectModal } from '@/components/Modals/AddProjectModal';
 import Link from 'next/link';
 import { useAppData } from '@/context/Common/CommonContext';
 
@@ -14,7 +13,7 @@ export const BottomBar = () => {
   const { openModal } = useAuthModal();
   const profile = useAppData();
   const { openModal: openAddProjectModal } = useAddProjectModal();
-  const { status, data } = useSession();
+  const { status } = useSession();
   const handleAddProject = () => {
     if (status === 'authenticated') {
       openAddProjectModal();
@@ -34,7 +33,6 @@ export const BottomBar = () => {
 
   return (
     <div className="h-full w-full">
-      <AddProjectModal email={data?.user?.email} />
       <ul className="flex h-14 flex-row items-center justify-around backdrop-blur-sm">
         {NavRoutes.map((route) => {
           const isActive =

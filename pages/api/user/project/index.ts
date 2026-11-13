@@ -1,6 +1,5 @@
 import { getServerAuthSession } from '@/lib/getServerAuthSession';
 import { errorResponse, successResponse } from '@/lib/httpResponse';
-import { Project } from '@prisma/client';
 import { NextApiRequest, NextApiResponse } from 'next';
 import { Session } from 'next-auth';
 import { prisma } from '@/lib/prisma';
@@ -50,17 +49,11 @@ export default async function handler(
 }
 
 async function getProject(session: Session) {
-  try {
-    const data: Project[] = await prisma.project.findMany({
-      orderBy: [
-        {
-          createdAt: 'desc',
-        },
-      ],
-      where: { author: { email: session.user?.email } },
-    });
-    return data;
-  } catch (error) {
-    throw error;
+  if (!session.user?.email) {
+    return [];
   }
+  return await prisma.project.findMany({
+    orderBy: { createdAt: 'desc' },
+    where: { author: { email: session.user.email } },
+  });
 }

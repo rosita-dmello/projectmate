@@ -1,6 +1,5 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 import { prisma } from '@/lib/prisma';
-import { User } from '@prisma/client';
 import { errorResponse } from '@/lib/httpResponse';
 import { getUsersWithProjects } from '@/lib/user';
 
@@ -39,28 +38,17 @@ export default async function handler(
 
 async function getAllUsers(args: { limit: number; cursorId?: string }) {
   const { limit, cursorId } = args;
-  let users: User[];
-  try {
-    if (cursorId) {
-      users = await prisma.user.findMany({
-        take: limit,
-        skip: 1,
-        cursor: {
-          id: cursorId,
+  const users = await prisma.user.findMany({
+    take: limit,
+    ...(cursorId ? { skip: 1, cursor: { id: cursorId } } : {}),
+    include: {
+      project: {
+        select: {
+          title: true,
         },
-      });
-    } else {
-      users = await prisma.user.findMany({ take: limit });
-    }
+      },
+    },
+  });
 
-    const usersWithProjects = await getUsersWithProjects(users);
-
-    // const sortedUsers = usersWithProjects.sort(
-    //   (a, b) => b.numberOfProjects - a.numberOfProjects
-    // );
-
-    return usersWithProjects;
-  } catch (error) {
-    throw error;
-  }
+  return await getUsersWithProjects(users);
 }

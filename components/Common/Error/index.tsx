@@ -17,7 +17,7 @@ export const ErrorPage = () => {
           <Button
             className="rounded-none border-2 border-[#0f0f0f] bg-[#0044ff] font-display text-xs font-bold uppercase text-white hover:bg-[#0f0f0f]"
             onClick={() => {
-              if (window) {
+              if (typeof window !== 'undefined') {
                 window.location.reload();
               }
             }}

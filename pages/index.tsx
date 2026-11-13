@@ -1,7 +1,7 @@
 import React from 'react';
 import Head from 'next/head';
 import type { GetServerSideProps, NextPage } from 'next';
-import { DiscoveryHome } from '@/components/views/LandingPage/DiscoveryHome';
+import { DiscoveryHome } from '@/components/views/LandingPage';
 import { prisma } from '../lib/prisma';
 
 interface HomeProps {
@@ -113,7 +113,8 @@ export const getServerSideProps: GetServerSideProps<HomeProps> = async ({
       prisma.user.count(),
       prisma.project.count(),
     ]);
-    const randomOffset = Math.floor(Math.random() * Math.max(userCount - 3, 1));
+    const randomOffset =
+      userCount > 4 ? Math.floor(Math.random() * (userCount - 3)) : 0;
     const randomUsers = await prisma.user.findMany({
       skip: randomOffset,
       take: 4,

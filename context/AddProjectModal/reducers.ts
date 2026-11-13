@@ -7,6 +7,7 @@ export const addProjectModalReducer = (
   switch (action.type) {
     case 'OPEN_MODAL':
       return {
+        ...state,
         isOpen: true,
       };
     case 'CLOSE_MODAL':

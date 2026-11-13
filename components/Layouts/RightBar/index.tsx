@@ -14,7 +14,7 @@ const RightBar = () => {
   // const [flag, setFlag] = useState(true);
   // console.log("LINE AT 16" , flag);
   const handleClick = useCallback(
-    (e: any, tag: string) => {
+    (e: React.MouseEvent, tag: string) => {
       e.stopPropagation();
       if (tag === router.query.tag) {
         router.push('/explore');

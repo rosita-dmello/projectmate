@@ -1,5 +1,6 @@
-import { Project } from '@prisma/client';
 import { NextApiResponse, NextApiRequest } from 'next';
+import { z } from 'zod';
+import { Prisma } from '@prisma/client';
 import {
   errorResponse,
   successResponse,
@@ -15,13 +16,16 @@ export default async function handler(
   res: NextApiResponse
 ) {
   switch (req.method) {
-    case 'GET':
-      const { limit, cursorId } = req.query;
+    case 'GET': {
+      const { limit, cursorId, tag, tags, tagMode, search } = req.query;
       const projectLimit: number = Number(limit) || 7;
       try {
         const data = await getAllProject({
           limit: projectLimit,
           cursorId: cursorId ? cursorId.toString() : undefined,
+          tag: (tag ?? tags) as string | string[] | undefined,
+          tagMode: tagMode === 'any' ? 'any' : 'all',
+          search: search ? search.toString() : undefined,
         });
         return res.json(data);
       } catch (error) {
@@ -32,11 +36,12 @@ export default async function handler(
           success: false,
         });
       }
+    }
 
-    case 'POST':
+    case 'POST': {
       try {
         const session = await getServerAuthSession({ req, res });
-        if (!session) {
+        if (!session || !session.user?.email) {
           return errorResponse({
             res,
             message: 'Unauthorized',
@@ -52,7 +57,6 @@ export default async function handler(
           githubRepository,
           tags,
           coverImg,
-          email,
           liveUrl,
         } = validatedBody;
         const data = await addProject({
@@ -62,18 +66,18 @@ export default async function handler(
           githubRepository,
           tags,
           coverImg,
-          email,
+          email: session.user.email,
           liveUrl,
         });
         return successResponse({
           res,
-          message: '',
+          message: 'Project created successfully',
           results: data,
           statusCode: 201,
           success: true,
         });
-      } catch (error) {
-        if (error.name === 'ZodError') {
+      } catch (error: unknown) {
+        if (error instanceof z.ZodError) {
           return validationResponse({
             res,
             error,
@@ -86,6 +90,7 @@ export default async function handler(
           success: false,
         });
       }
+    }
 
     default:
       return errorResponse({
@@ -97,43 +102,100 @@ export default async function handler(
   }
 }
 
-async function getAllProject(args: { limit: number; cursorId?: string }) {
-  const { limit, cursorId } = args;
-  try {
-    let data: Project[];
+function getTagVariants(tag: string): string[] {
+  const trimmed = tag.trim();
+  return Array.from(
+    new Set([
+      trimmed,
+      trimmed.toLowerCase(),
+      trimmed.toUpperCase(),
+      trimmed.charAt(0).toUpperCase() + trimmed.slice(1).toLowerCase(),
+    ])
+  );
+}
 
-    const includeOption = {
-      author: {
-        select: {
-          name: true,
-          image: true,
-          username: true,
-        },
+async function getAllProject(args: {
+  limit: number;
+  cursorId?: string;
+  tag?: string | string[];
+  tagMode?: 'all' | 'any';
+  search?: string;
+}) {
+  const { limit, cursorId, tag, tagMode = 'all', search } = args;
+  const includeOption = {
+    author: {
+      select: {
+        name: true,
+        image: true,
+        username: true,
       },
-    };
+    },
+  };
 
-    if (cursorId) {
-      data = await prisma.project.findMany({
-        take: limit,
-        skip: 1,
-        cursor: {
-          id: cursorId,
-        },
-        include: includeOption,
-        orderBy: { createdAt: 'desc' },
+  const andConditions: Prisma.ProjectWhereInput[] = [];
+
+  // Parse tag(s): supports comma-separated string or array of strings
+  const rawTagList = Array.isArray(tag)
+    ? tag.flatMap((t) => (typeof t === 'string' ? t.split(',') : []))
+    : typeof tag === 'string'
+    ? tag.split(',')
+    : [];
+
+  const cleanTags = Array.from(
+    new Set(
+      rawTagList
+        .map((t) => t.trim())
+        .filter((t) => t && t.toLowerCase() !== 'all')
+    )
+  );
+
+  if (cleanTags.length > 0) {
+    if (tagMode === 'any') {
+      const allVariants = Array.from(
+        new Set(cleanTags.flatMap((t) => getTagVariants(t)))
+      );
+      andConditions.push({
+        tags: { hasSome: allVariants },
       });
     } else {
-      data = await prisma.project.findMany({
-        take: limit,
-        include: includeOption,
-        orderBy: { createdAt: 'desc' },
+      // 'all' mode: project must have every selected tag
+      cleanTags.forEach((t) => {
+        andConditions.push({
+          tags: { hasSome: getTagVariants(t) },
+        });
       });
     }
-
-    return data;
-  } catch (error) {
-    throw error;
   }
+
+  if (search && search.trim()) {
+    const query = search.trim();
+    const searchVariants = Array.from(
+      new Set([
+        query,
+        query.toLowerCase(),
+        query.toUpperCase(),
+        query.charAt(0).toUpperCase() + query.slice(1).toLowerCase(),
+      ])
+    );
+    andConditions.push({
+      OR: [
+        { title: { contains: query, mode: 'insensitive' } },
+        { description: { contains: query, mode: 'insensitive' } },
+        { tags: { hasSome: searchVariants } },
+      ],
+    });
+  }
+
+  const where: Prisma.ProjectWhereInput =
+    andConditions.length > 0 ? { AND: andConditions } : {};
+
+  return await prisma.project.findMany({
+    take: limit,
+    ...(cursorId ? { skip: 1, cursor: { id: cursorId } } : {}),
+    where,
+    include: includeOption,
+    orderBy: { createdAt: 'desc' },
+  });
 }
 
 async function addProject(args: {
@@ -142,9 +204,9 @@ async function addProject(args: {
   content: string;
   githubRepository: string;
   tags: string[];
-  coverImg: string;
+  coverImg?: string;
   email: string;
-  liveUrl: string;
+  liveUrl?: string;
 }) {
   const {
     title,
@@ -156,25 +218,20 @@ async function addProject(args: {
     email,
     liveUrl,
   } = args;
-  try {
-    const data = await prisma.project.create({
-      data: {
-        title,
-        description,
-        content,
-        githubRepository,
-        tags,
-        coverImg,
-        liveUrl,
-        author: {
-          connect: {
-            email: email,
-          },
+  return await prisma.project.create({
+    data: {
+      title,
+      description,
+      content,
+      githubRepository,
+      tags,
+      coverImg,
+      liveUrl,
+      author: {
+        connect: {
+          email,
         },
       },
-    });
-    return data;
-  } catch (error) {
-    throw error;
-  }
+    },
+  });
 }

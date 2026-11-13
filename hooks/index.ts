@@ -1,9 +1,10 @@
-import React from 'react';
+import { useState, useEffect } from 'react';
 
-/* used for getting width of the screen using JS */
+/* used for getting width and height of the screen using JS */
 export const useWindowSize = () => {
-  const [size, setSize] = React.useState([0, 0]);
-  React.useLayoutEffect(() => {
+  const [size, setSize] = useState<[number, number]>([0, 0]);
+
+  useEffect(() => {
     const updateSize = () => {
       setSize([window.innerWidth, window.innerHeight]);
     };
@@ -11,5 +12,6 @@ export const useWindowSize = () => {
     updateSize();
     return () => window.removeEventListener('resize', updateSize);
   }, []);
+
   return size;
 };

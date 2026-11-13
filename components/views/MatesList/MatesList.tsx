@@ -8,6 +8,11 @@ import { ErrorPage } from '@/components/Common/Error';
 import { Mate } from './Mate';
 import useSWRInfinite from 'swr/infinite';
 
+const SKELETON_MATE_KEYS = Array.from(
+  { length: 15 },
+  (_, i) => `mate-skel-${i}`
+);
+
 export const MatesList = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const getKey = (pageIndex: number, previousPageData: MateProps[]) => {
@@ -28,11 +33,6 @@ export const MatesList = () => {
     fetcher
   );
 
-  const numberOfSKeletonPost = 15;
-  const skeletonMatesToLoad = Array.from({ length: numberOfSKeletonPost }, () =>
-    (Math.random() + 1).toString(36).substring(7)
-  );
-
   const paginatedMates = data?.flat();
 
   const isLoadingMore = data && typeof data[size - 1] === 'undefined';
@@ -47,15 +47,18 @@ export const MatesList = () => {
 
   useEffect(() => {
     const onScroll = () => {
-      if (window.innerHeight + window.scrollY >= document.body.offsetHeight) {
-        if (isNotReachEnd) {
-          setSize(size + 1);
+      if (
+        window.innerHeight + window.scrollY >=
+        document.body.offsetHeight - 200
+      ) {
+        if (isNotReachEnd && !isLoadingMore) {
+          setSize((prev) => prev + 1);
         }
       }
     };
-    window.addEventListener('scroll', onScroll);
+    window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, [isNotReachEnd, setSize, size]);
+  }, [isNotReachEnd, isLoadingMore, setSize]);
 
   if (error) {
     return <ErrorPage />;
@@ -123,8 +126,8 @@ export const MatesList = () => {
         </div>
         <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-2 xl:grid-cols-3">
           {isLoading &&
-            Array.from({ length: 12 }).map((_, index) => (
-              <MateSkeleton key={index} />
+            SKELETON_MATE_KEYS.slice(0, 12).map((key) => (
+              <MateSkeleton key={key} />
             ))}
           {!isLoading &&
             filteredMates.map((mate: MateProps) => (
@@ -143,9 +146,7 @@ export const MatesList = () => {
             </li>
           ) : null}
           {data && isLoadingMore && isNotReachEnd
-            ? skeletonMatesToLoad.map((randomKey) => (
-                <MateSkeleton key={randomKey} />
-              ))
+            ? SKELETON_MATE_KEYS.map((key) => <MateSkeleton key={key} />)
             : null}
         </ul>
       </motion.div>

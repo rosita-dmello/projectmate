@@ -29,8 +29,15 @@ import axios from 'axios';
 import { useToast } from '../../ui/use-toast';
 import { useAppData } from '@/context/Common/CommonContext';
 import { BUTTON_TEXT } from '@/components/Common/Constants/textLabels';
+import { useSession } from 'next-auth/react';
 
-export const AddProjectModal = ({ email }: { email?: string | null }) => {
+export const AddProjectModal = ({
+  email: propEmail,
+}: {
+  email?: string | null;
+} = {}) => {
+  const { data: session } = useSession();
+  const email = propEmail ?? session?.user?.email;
   const [tagArray, setTagArray] = React.useState<string[]>([]);
   const [loading, setLoading] = React.useState(false);
   const form = useForm<z.infer<typeof formSchema>>({
@@ -76,12 +83,25 @@ export const AddProjectModal = ({ email }: { email?: string | null }) => {
         variant: 'default',
       });
       form.reset();
-      commonData.setRandomKey(String(Math.random())); // it will refresh the projects list in projects page
+      setTagArray([]);
+      commonData.setRandomKey?.(String(Math.random())); // it will refresh the projects list in projects page
       closeModal();
-    } catch (e) {
+    } catch (e: unknown) {
+      const err = e as {
+        response?: {
+          data?: {
+            message?: string;
+            error?: { issues?: Array<{ message?: string }> };
+          };
+        };
+      };
+      const errorMessage =
+        err?.response?.data?.error?.issues?.[0]?.message ||
+        err?.response?.data?.message ||
+        'Failed to add project. Please try again.';
       toast({
         title: 'Failure',
-        description: e?.response?.data?.error?.issues[0]?.message,
+        description: errorMessage,
         variant: 'destructive',
       });
     } finally {
@@ -136,7 +156,7 @@ export const AddProjectModal = ({ email }: { email?: string | null }) => {
                     </FormLabel>
                     <FormControl>
                       <Input
-                        className="h-10 rounded-none border-2 border-[#0f0f0f] bg-white placeholder:text-gray-400 focus-visible:border-[#0044ff] focus-visible:ring-0 focus-visible:ring-offset-0"
+                        className="h-10 rounded-none border-2 border-[#0f0f0f] bg-white text-[#0f0f0f] placeholder:text-gray-400 focus-visible:border-[#0044ff] focus-visible:ring-0 focus-visible:ring-offset-0"
                         placeholder="e.g. Open-source toolkit"
                         {...field}
                       />
@@ -155,7 +175,7 @@ export const AddProjectModal = ({ email }: { email?: string | null }) => {
                     </FormLabel>
                     <FormControl>
                       <Input
-                        className="h-10 rounded-none border-2 border-[#0f0f0f] bg-white placeholder:text-gray-400 focus-visible:border-[#0044ff] focus-visible:ring-0 focus-visible:ring-offset-0"
+                        className="h-10 rounded-none border-2 border-[#0f0f0f] bg-white text-[#0f0f0f] placeholder:text-gray-400 focus-visible:border-[#0044ff] focus-visible:ring-0 focus-visible:ring-offset-0"
                         placeholder="https://github.com/owner/repository"
                         {...field}
                       />
@@ -177,7 +197,7 @@ export const AddProjectModal = ({ email }: { email?: string | null }) => {
                     </FormLabel>
                     <FormControl>
                       <Input
-                        className="h-10 rounded-none border-2 border-[#0f0f0f] bg-white placeholder:text-gray-400 focus-visible:border-[#0044ff] focus-visible:ring-0 focus-visible:ring-offset-0"
+                        className="h-10 rounded-none border-2 border-[#0f0f0f] bg-white text-[#0f0f0f] placeholder:text-gray-400 focus-visible:border-[#0044ff] focus-visible:ring-0 focus-visible:ring-offset-0"
                         placeholder="https://your-project.com"
                         {...field}
                       />
@@ -196,7 +216,7 @@ export const AddProjectModal = ({ email }: { email?: string | null }) => {
                     </FormLabel>
                     <FormControl>
                       <Input
-                        className="h-10 rounded-none border-2 border-[#0f0f0f] bg-white placeholder:text-gray-400 focus-visible:border-[#0044ff] focus-visible:ring-0 focus-visible:ring-offset-0"
+                        className="h-10 rounded-none border-2 border-[#0f0f0f] bg-white text-[#0f0f0f] placeholder:text-gray-400 focus-visible:border-[#0044ff] focus-visible:ring-0 focus-visible:ring-offset-0"
                         placeholder="React, TypeScript, API"
                         {...field}
                       />
@@ -216,7 +236,7 @@ export const AddProjectModal = ({ email }: { email?: string | null }) => {
                   {tagArray.map((tag, idx) => (
                     <Badge
                       variant="secondary"
-                      className="rounded-none border border-[#0f0f0f] bg-[#eaf0ff] px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-[#0044ff]"
+                      className="rounded-none border border-[#0f0f0f] bg-[#eaf0ff] px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-[#0044ff] transition-colors hover:border-[#0044ff] hover:bg-[#0044ff] hover:text-white"
                       key={idx}
                     >
                       {tag}
@@ -234,7 +254,7 @@ export const AddProjectModal = ({ email }: { email?: string | null }) => {
                     </FormLabel>
                     <FormControl>
                       <Textarea
-                        className="min-h-24 resize-y rounded-none border-2 border-[#0f0f0f] bg-white placeholder:text-gray-400 focus-visible:border-[#0044ff] focus-visible:ring-0 focus-visible:ring-offset-0"
+                        className="min-h-24 resize-y rounded-none border-2 border-[#0f0f0f] bg-white text-[#0f0f0f] placeholder:text-gray-400 focus-visible:border-[#0044ff] focus-visible:ring-0 focus-visible:ring-offset-0"
                         placeholder="What does your project do, and how can someone contribute?"
                         {...field}
                       />

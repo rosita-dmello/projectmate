@@ -1,10 +1,6 @@
-import axios from 'axios';
+import axios, { AxiosRequestConfig } from 'axios';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const fetcher = async (...args: any[]) => {
-  const response = await axios(args[0]);
-  if (response.status !== 200) {
-    throw new Error('An error occurred while fetching the data.');
-  }
+export const fetcher = async (url: string, config?: AxiosRequestConfig) => {
+  const response = await axios.get(url, config);
   return response.data;
 };

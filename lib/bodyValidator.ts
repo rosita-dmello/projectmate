@@ -1,14 +1,9 @@
 import { NextApiRequest } from 'next';
 import { z } from 'zod';
 
-export default async function bodyValidator(
+export default async function bodyValidator<T extends z.ZodTypeAny>(
   req: NextApiRequest,
-  schema: z.ZodType
-) {
-  try {
-    const validatedBody = await schema.parseAsync(req.body);
-    return validatedBody;
-  } catch (error) {
-    throw error;
-  }
+  schema: T
+): Promise<z.infer<T>> {
+  return await schema.parseAsync(req.body);
 }

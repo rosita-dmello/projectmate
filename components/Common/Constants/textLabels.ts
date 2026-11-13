@@ -8,6 +8,7 @@ export const BUTTON_TEXT = Object.freeze({
   continueWithGitHub: 'Continue with Github',
   continueWithGoogle: 'Continue with Google',
   copy: 'Copy',
+  signUp: 'Sign Up',
   singUp: 'Sign Up',
   exploreProjects: 'Explore projects',
   editProfile: 'Edit profile',

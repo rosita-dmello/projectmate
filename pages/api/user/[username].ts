@@ -7,40 +7,49 @@ export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
 ) {
-  if (req.method === 'GET') {
-    const { username } = req.query;
-
-    if (!username) {
-      return errorResponse({
-        res,
-        message: 'Bad Request - Missing username parameter',
-        statusCode: 400,
-        success: false,
-      });
-    }
-
-    try {
-      const data = await getUserDetailsByUsername(username as string);
-      return successResponse({
-        res,
-        message: '',
-        results: data,
-        statusCode: 200,
-        success: true,
-      });
-    } catch (error) {
-      return errorResponse({
-        res,
-        message: 'Internal Error',
-        statusCode: 500,
-        success: false,
-      });
-    }
-  } else {
+  if (req.method !== 'GET') {
     return errorResponse({
       res,
-      message: 'Bad Request',
+      message: 'Method Not Allowed',
+      statusCode: 405,
+      success: false,
+    });
+  }
+
+  const { username } = req.query;
+
+  if (!username) {
+    return errorResponse({
+      res,
+      message: 'Bad Request - Missing username parameter',
       statusCode: 400,
+      success: false,
+    });
+  }
+
+  try {
+    const data = await getUserDetailsByUsername(username as string);
+    if (!data) {
+      return errorResponse({
+        res,
+        message: 'User not found',
+        statusCode: 404,
+        success: false,
+      });
+    }
+
+    return successResponse({
+      res,
+      message: '',
+      results: data,
+      statusCode: 200,
+      success: true,
+    });
+  } catch (error) {
+    return errorResponse({
+      res,
+      message: 'Internal Error',
+      statusCode: 500,
       success: false,
     });
   }
@@ -63,16 +72,8 @@ const UserDetails: Prisma.UserSelect = {
 };
 
 async function getUserDetailsByUsername(username: string) {
-  try {
-    const data = await prisma.user.findFirst({
-      where: { username: { equals: username } },
-      select: UserDetails,
-    });
-    if (!data) {
-      throw new Error('User not found');
-    }
-    return data;
-  } catch (error) {
-    throw error;
-  }
+  return await prisma.user.findFirst({
+    where: { username: { equals: username } },
+    select: UserDetails,
+  });
 }

@@ -5,3 +5,4 @@ export * from './HeroComponent';
 export * from './VideoDemo';
 export * from './FeaturesComponent';
 export * from './FAQComponent';
+export * from './DiscoveryHome';

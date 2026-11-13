@@ -3,8 +3,6 @@ import { SharedLayoutProps } from './SharedLayout.interface';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { useSession } from 'next-auth/react';
-import { AddProjectModal } from '@/components/Modals/AddProjectModal';
 import { Logo } from '@/components/Common/Logo';
 import { AccountMenu } from '@/components/Common/AccountMenu';
 
@@ -13,8 +11,6 @@ export const SharedLayout: FC<SharedLayoutProps> = ({
   children,
 }) => {
   const router = useRouter();
-  const { data: session } = useSession();
-  const isExplorePage = router.pathname === '/explore';
 
   return (
     <div className="flex min-h-dvh w-full flex-col bg-[#f8f9fa] text-[#0f0f0f]">
@@ -51,7 +47,6 @@ export const SharedLayout: FC<SharedLayoutProps> = ({
       <main className="mx-auto w-full max-w-[1500px] flex-1 px-4 pb-8 md:px-8 lg:px-12">
         {children}
       </main>
-      {isExplorePage && <AddProjectModal email={session?.user?.email} />}
     </div>
   );
 };

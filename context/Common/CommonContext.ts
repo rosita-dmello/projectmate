@@ -1,7 +1,13 @@
 import { createContext, useContext } from 'react';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const AppDataContext = createContext<any>(null);
+export interface AppDataContextType {
+  profileDetails?: any;
+  isProfileLoading?: boolean;
+  randomKey?: string;
+  setRandomKey?: (key: string) => void;
+}
+
+export const AppDataContext = createContext<AppDataContextType>({});
 
 export function useAppData() {
   return useContext(AppDataContext);

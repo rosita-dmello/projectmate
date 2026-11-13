@@ -10,13 +10,14 @@ import { prisma } from '@/lib/prisma';
 import { Prisma } from '@prisma/client';
 import bodyValidator from '@/lib/bodyValidator';
 import { userDetailsSchema } from '@/schema/userDetailsSchema';
+import { z } from 'zod';
 
 export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
 ) {
   const session = await getServerAuthSession({ req, res });
-  if (!session) {
+  if (!session || !session.user?.email) {
     return errorResponse({
       res,
       message: 'Unauthorized',
@@ -50,13 +51,13 @@ export default async function handler(
         const data = await updateUserDetails(validatedBody, session);
         return successResponse({
           res,
-          message: '',
+          message: 'User details updated successfully',
           results: data,
-          statusCode: 201,
+          statusCode: 200,
           success: true,
         });
-      } catch (error) {
-        if (error === 'ZodError') {
+      } catch (error: unknown) {
+        if (error instanceof z.ZodError) {
           return validationResponse({
             res,
             error,
@@ -86,6 +87,8 @@ const UserDetails: Prisma.UserSelect = {
     },
   },
   id: true,
+  name: true,
+  image: true,
   title: true,
   description: true,
   skills: true,
@@ -94,15 +97,10 @@ const UserDetails: Prisma.UserSelect = {
 };
 
 async function getUserDetails(session: Session) {
-  try {
-    const data = await prisma.user.findFirst({
-      where: { email: session.user?.email },
-      select: UserDetails,
-    });
-    return data;
-  } catch (error) {
-    throw error;
-  }
+  return await prisma.user.findFirst({
+    where: { email: session.user?.email },
+    select: UserDetails,
+  });
 }
 
 export type EditableUserDetails = {
@@ -122,59 +120,53 @@ export type EditableUserDetails = {
 
 async function updateUserDetails(args: EditableUserDetails, session: Session) {
   const { title, description, skills, socialSites } = args;
+  const userEmail = session.user?.email;
 
-  try {
-    const existingUser = await prisma.user.findUnique({
-      where: { email: session.user?.email || undefined },
-      include: { socialSites: true }, // Include socialSites in the query
+  if (!userEmail) {
+    throw new Error('User not found');
+  }
+
+  const existingUser = await prisma.user.findUnique({
+    where: { email: userEmail },
+    include: { socialSites: true },
+  });
+
+  if (!existingUser) {
+    throw new Error('User not found');
+  }
+
+  const socialSitesData = {
+    github: socialSites?.github || null,
+    linkedin: socialSites?.linkedin || null,
+    twitter: socialSites?.twitter || null,
+    website: socialSites?.website || null,
+  };
+
+  if (existingUser.socialSitesId) {
+    await prisma.socialSites.update({
+      where: { id: existingUser.socialSitesId },
+      data: socialSitesData,
     });
-
-    if (!existingUser) {
-      throw new Error('User not found');
-    }
-
-    const socialSitesData = {
-      github: socialSites?.github || null,
-      linkedin: socialSites?.linkedin || null,
-      twitter: socialSites?.twitter || null,
-      website: socialSites?.website || null,
-    };
-
-    // If the user already has socialSites, update them; otherwise, create new ones
-    if (existingUser.socialSites) {
-      // Update existing socialSites
-      await prisma.socialSites.update({
-        where: { id: existingUser.socialSitesId || '' }, // Assuming socialSitesId is non-null
-        data: socialSitesData,
-      });
-    } else {
-      // Create new socialSites and link to the existing user
-      const createdSocialSites = await prisma.socialSites.create({
-        data: {
-          ...socialSitesData,
-          User: { connect: { id: existingUser.id } },
-        },
-      });
-
-      // Update the socialSitesId in the user record
-      await prisma.user.update({
-        where: { id: existingUser.id },
-        data: { socialSitesId: createdSocialSites.id },
-      });
-    }
-
-    // Update the user details
-    const updatedUser = await prisma.user.update({
-      where: { email: session.user?.email || undefined },
+  } else {
+    const createdSocialSites = await prisma.socialSites.create({
       data: {
-        title: title,
-        description: description,
-        skills: skills,
+        ...socialSitesData,
+        User: { connect: { id: existingUser.id } },
       },
     });
 
-    return updatedUser;
-  } catch (error) {
-    throw error;
+    await prisma.user.update({
+      where: { id: existingUser.id },
+      data: { socialSitesId: createdSocialSites.id },
+    });
   }
+
+  return await prisma.user.update({
+    where: { email: userEmail },
+    data: {
+      title,
+      description,
+      skills,
+    },
+  });
 }

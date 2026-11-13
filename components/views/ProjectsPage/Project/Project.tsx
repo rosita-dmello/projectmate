@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { Typography } from '@/components/Common/Typography';
 import { ProjectProps } from './Project.interface';
 import { memo } from 'react';
+import Link from 'next/link';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -48,9 +49,10 @@ export const Project: React.FC<ProjectProps & { handleToast: () => void }> =
       const extractAccountAndRepo = () => {
         if (!githubRepository) return;
 
-        const regex = /^https:\/\/github\.com\/([^\/]+)\/([^\/]+)$/;
+        const regex =
+          /^(?:https?:\/\/)?(?:www\.)?github\.com\/([^/]+)\/([^/]+?)(?:\/)?$/;
 
-        const match = githubRepository.match(regex);
+        const match = githubRepository.trim().match(regex);
 
         if (match) {
           const accountName = match[1];
@@ -87,19 +89,22 @@ export const Project: React.FC<ProjectProps & { handleToast: () => void }> =
         >
           <div className="flex h-full flex-col">
             <div className="flex w-full grow flex-col justify-between gap-5 p-5 md:p-6">
-              <header className="flex flex-col items-start gap-4">
-                <Typography
-                  as="h2"
-                  fontWeight="bold"
-                  className="flex w-full flex-col gap-4 truncate text-base text-gray-900 md:text-xl"
-                >
+              <header className="flex w-full flex-col items-start gap-4">
+                <div className="flex w-full flex-col gap-4 text-base text-gray-900 md:text-xl">
                   <div className="flex w-full flex-row items-start justify-between gap-3">
-                    <p
+                    <h2
+                      role="link"
+                      tabIndex={0}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          handleContributeClick();
+                        }
+                      }}
                       className="w-40 truncate font-display text-2xl font-black tracking-tight hover:cursor-pointer hover:text-[#0044ff] md:w-auto"
                       onClick={handleContributeClick}
                     >
                       {title}
-                    </p>
+                    </h2>
                     <Typography
                       as="p"
                       fontSize="sm"
@@ -117,7 +122,8 @@ export const Project: React.FC<ProjectProps & { handleToast: () => void }> =
                       <Avatar className="h-7 w-7 border border-[#0f0f0f]">
                         <AvatarImage
                           src={authorImage || undefined}
-                        ></AvatarImage>
+                          alt={author || ''}
+                        />
                         <AvatarFallback className="text-[8px] text-black opacity-70 dark:text-white">
                           {author &&
                             author
@@ -132,7 +138,7 @@ export const Project: React.FC<ProjectProps & { handleToast: () => void }> =
                       </span>
                     </div>
                   </div>
-                </Typography>
+                </div>
               </header>
               <Typography
                 as="p"
@@ -145,13 +151,19 @@ export const Project: React.FC<ProjectProps & { handleToast: () => void }> =
                 <div className="flex min-h-7 flex-wrap gap-2">
                   {tags.map((tag, idx) => {
                     return (
-                      <Badge
-                        variant="secondary"
-                        className="rounded-none border border-[#0f0f0f] bg-[#f1f5ff] px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-[#0044ff]"
+                      <Link
                         key={idx}
+                        href={`/explore?tag=${encodeURIComponent(tag)}`}
+                        title={`Filter projects by ${tag}`}
+                        className="inline-flex"
                       >
-                        {tag}
-                      </Badge>
+                        <Badge
+                          variant="secondary"
+                          className="cursor-pointer rounded-none border border-[#0f0f0f] bg-[#f1f5ff] px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-[#0044ff] transition-colors hover:border-[#0044ff] hover:bg-[#0044ff] hover:text-white"
+                        >
+                          {tag}
+                        </Badge>
+                      </Link>
                     );
                   })}
                 </div>

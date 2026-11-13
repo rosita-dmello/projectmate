@@ -7,7 +7,6 @@ import { SessionLessCard } from './SessionLessCard';
 import { NavRoutes } from './data';
 import { useAuthModal } from '@/hooks/useAuthModal';
 import { Verified, Info, Loader } from 'lucide-react';
-import { AddProjectModal } from '@/components/Modals/AddProjectModal';
 import { useAddProjectModal } from '@/hooks/useAddProjectModal';
 import { Button } from '@/components/ui/button';
 import { MoonIcon, SunIcon } from 'lucide-react';
@@ -112,7 +111,6 @@ export const Sidebar = () => {
             </Link>
           );
         })}
-        <AddProjectModal email={session?.user?.email} />
         <li onClick={handleAddProject}>
           <Button
             size="lg"
@@ -172,7 +170,7 @@ export const ThemeToggler = () => {
         <Button
           variant="secondary"
           size="icon"
-          className="rounded-none border-2 border-[#0f0f0f] bg-white"
+          className="rounded-none border-2 border-[#0f0f0f] bg-white text-[#0f0f0f] hover:bg-[#eaf0ff] hover:text-[#0044ff]"
         >
           <SunIcon className="h-[1.2rem] w-[1.2rem] rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
           <MoonIcon className="absolute h-[1.2rem] w-[1.2rem] rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />

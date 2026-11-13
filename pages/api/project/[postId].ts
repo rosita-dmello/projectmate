@@ -1,4 +1,3 @@
-import { Project } from '@prisma/client';
 import { NextApiRequest, NextApiResponse } from 'next';
 import { errorResponse, successResponse } from '@/lib/httpResponse';
 import { prisma } from '@/lib/prisma';
@@ -8,7 +7,7 @@ export default async function handler(
   res: NextApiResponse
 ) {
   switch (req.method) {
-    case 'GET':
+    case 'GET': {
       const { postId } = req.query;
       try {
         const data = await getPostById(postId?.toString());
@@ -16,7 +15,7 @@ export default async function handler(
           return successResponse({
             res,
             message: "Project doesn't exist",
-            results: data,
+            results: null,
             statusCode: 200,
             success: false,
           });
@@ -29,8 +28,13 @@ export default async function handler(
           statusCode: 200,
           success: true,
         });
-      } catch (error) {
-        if (error.code === 'P2023') {
+      } catch (error: unknown) {
+        if (
+          typeof error === 'object' &&
+          error !== null &&
+          'code' in error &&
+          (error as { code: string }).code === 'P2023'
+        ) {
           return errorResponse({
             res,
             message: 'Invalid project id',
@@ -45,6 +49,7 @@ export default async function handler(
           success: false,
         });
       }
+    }
     default:
       return errorResponse({
         res,
@@ -56,21 +61,21 @@ export default async function handler(
 }
 
 async function getPostById(id?: string) {
-  try {
-    if (!id) {
-      return false;
-    }
-
-    const data: Project | null = await prisma.project.findFirst({
-      where: {
-        id,
-      },
-      include: {
-        author: true,
-      },
-    });
-    return data;
-  } catch (error) {
-    throw error;
+  if (!id) {
+    return false;
   }
+
+  return await prisma.project.findFirst({
+    where: { id },
+    include: {
+      author: {
+        select: {
+          id: true,
+          name: true,
+          image: true,
+          username: true,
+        },
+      },
+    },
+  });
 }

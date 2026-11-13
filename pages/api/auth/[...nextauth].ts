@@ -9,6 +9,7 @@ dotenv.config();
 
 export const ProductionAuthOptions: NextAuthOptions = {
   adapter: PrismaAdapter(prisma),
+  secret: process.env.NEXTAUTH_SECRET,
   events: {
     async createUser(message) {
       const userId = message.user.id;
@@ -21,10 +22,9 @@ export const ProductionAuthOptions: NextAuthOptions = {
           },
         });
       } catch (error) {
+        // eslint-disable-next-line no-console
         console.error('Error updating username:', error);
       }
-
-      return Promise.resolve();
     },
   },
   providers: [

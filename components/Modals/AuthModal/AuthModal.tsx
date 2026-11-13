@@ -20,12 +20,12 @@ export const AuthModal = () => {
   return (
     <>
       <Dialog open={isOpen} onOpenChange={closeModal}>
-        <DialogContent className="max-w-[425px] rounded-none border-2 border-[#0f0f0f] bg-[#f8f9fa] p-7 shadow-[8px_8px_0_0_#0044ff] sm:!rounded-none">
+        <DialogContent className="max-w-[425px] rounded-none border-2 border-[#0f0f0f] bg-[#f8f9fa] p-7 text-[#0f0f0f] shadow-[8px_8px_0_0_#0044ff] sm:!rounded-none">
           <DialogHeader className="text-center">
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#0044ff]">
               Open source starts here
             </p>
-            <DialogTitle className="flex justify-center font-display text-2xl font-black uppercase tracking-tight">
+            <DialogTitle className="flex justify-center font-display text-2xl font-black uppercase tracking-tight text-[#0f0f0f]">
               PROJECT_MATE
             </DialogTitle>
             <DialogDescription className="flex justify-center text-gray-600">
@@ -36,25 +36,25 @@ export const AuthModal = () => {
             <Button
               variant={'outline'}
               size={'lg'}
-              className="h-12 w-full justify-start rounded-none border-2 border-[#0f0f0f] bg-white font-display text-xs font-bold uppercase shadow-[3px_3px_0_0_#0f0f0f] transition-all hover:translate-x-1 hover:translate-y-1 hover:bg-[#eaf0ff] hover:shadow-none"
+              className="h-12 w-full justify-start rounded-none border-2 border-[#0f0f0f] bg-white font-display text-xs font-bold uppercase text-[#0f0f0f] shadow-[3px_3px_0_0_#0f0f0f] transition-all hover:translate-x-1 hover:translate-y-1 hover:bg-[#eaf0ff] hover:text-[#0044ff] hover:shadow-none"
               onClick={() => {
                 popupCenter('/auth/github', 'Sign In With Github');
                 closeModal();
               }}
             >
-              <FaGithub className="mr-2" size={32} />
+              <FaGithub className="mr-2 text-[#0f0f0f]" size={24} />
               <span>{BUTTON_TEXT.continueWithGitHub}</span>
             </Button>
             <Button
               variant={'outline'}
               size={'lg'}
-              className="h-12 w-full justify-start rounded-none border-2 border-[#0f0f0f] bg-white font-display text-xs font-bold uppercase shadow-[3px_3px_0_0_#0f0f0f] transition-all hover:translate-x-1 hover:translate-y-1 hover:bg-[#eaf0ff] hover:shadow-none"
+              className="h-12 w-full justify-start rounded-none border-2 border-[#0f0f0f] bg-white font-display text-xs font-bold uppercase text-[#0f0f0f] shadow-[3px_3px_0_0_#0f0f0f] transition-all hover:translate-x-1 hover:translate-y-1 hover:bg-[#eaf0ff] hover:text-[#0044ff] hover:shadow-none"
               onClick={() => {
                 popupCenter('/auth/google', 'Sign In With Google');
                 closeModal();
               }}
             >
-              <FcGoogle className="mr-2" size={32} />
+              <FcGoogle className="mr-2" size={24} />
               <span>{BUTTON_TEXT.continueWithGoogle}</span>
             </Button>
           </section>
